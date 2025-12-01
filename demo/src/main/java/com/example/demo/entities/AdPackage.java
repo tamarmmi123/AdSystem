@@ -7,11 +7,10 @@ import jakarta.persistence.Id;
 public class AdPackage {
 
     @Id
-    private String name; // package name as ID
+    private String name;
     private int maxDisplays;
     private int maxDays;
 
-    // constructors, getters, setters
     public AdPackage() {}
     
     public AdPackage(String name, int maxDisplays, int maxDays) {

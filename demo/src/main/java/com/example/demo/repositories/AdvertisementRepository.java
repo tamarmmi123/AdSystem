@@ -1,12 +1,11 @@
 package com.example.demo.repositories;
 
 import com.example.demo.entities.Advertisement;
-
+import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.Optional;
 
-import org.springframework.data.repository.CrudRepository;
-
-public interface AdvertisementRepository extends CrudRepository<Advertisement, Long> {
-    Optional<Advertisement> findFirstByAreaAndActiveTrue(int area);
+public interface AdvertisementRepository extends JpaRepository<Advertisement, Long> {
+    Optional<Advertisement> findTopByAreaAndActiveTrueOrderByDisplaysAsc(int area);
+    Optional<Advertisement> findById(Long id);
 }
 
