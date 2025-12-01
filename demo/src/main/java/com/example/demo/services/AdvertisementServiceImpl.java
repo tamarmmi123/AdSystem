@@ -38,12 +38,10 @@ public class AdvertisementServiceImpl implements AdvertisementService {
             if (isAdvertisementValid(ad)) {
                 ad.setDisplays(ad.getDisplays() + 1);
                 repo.save(ad);
-                System.out.println("Ad " + ad.getId() + " displayed (displays: " + ad.getDisplays() + "/" + ad.getMaxDisplays() + ")");
                 return opt;
             } else {
                 ad.setActive(false);
                 repo.save(ad);
-                System.out.println("Ad " + ad.getId() + " expired and deactivated (reached limit: displays=" + ad.getDisplays() + "/" + ad.getMaxDisplays() + ", days=" + java.time.temporal.ChronoUnit.DAYS.between(ad.getCreatedAt(), java.time.LocalDate.now()) + "/" + ad.getMaxDays() + ")");
                 return Optional.empty();
             }
         }
@@ -58,12 +56,10 @@ public class AdvertisementServiceImpl implements AdvertisementService {
     }
 
     private boolean isAdvertisementValid(Advertisement ad) {
-        // Check displays limit
         if (ad.getDisplays() >= ad.getMaxDisplays()) {
             return false;
         }
 
-        // Check days limit
         long daysSinceCreation = ChronoUnit.DAYS.between(ad.getCreatedAt(), LocalDate.now());
         if (daysSinceCreation >= ad.getMaxDays()) {
             return false;

@@ -39,8 +39,7 @@ public class MainController {
     @PostConstruct
     public void initializePackages() {
         if (packageService.findAll().isEmpty()) {
-            // Create some default packages
-            packageService.save(new AdPackage("Basic", 100, 7));
+            packageService.save(new AdPackage("Basic", 5, 7));
             packageService.save(new AdPackage("Standard", 500, 30));
             packageService.save(new AdPackage("Premium", 1000, 90));
             packageService.save(new AdPackage("Enterprise", 5000, 365));
@@ -57,21 +56,24 @@ public class MainController {
             @RequestPart("file") MultipartFile file,
             @RequestParam("area") int area,
             @RequestParam(value = "email", required = false) String email,
-            @RequestParam("maxDisplays") int maxDisplays,
-            @RequestParam("maxDays") int maxDays) {
+            @RequestParam("packageName") String packageName) {
         try {
             if (file == null || file.isEmpty()) {
                 return ResponseEntity.badRequest()
                         .body(Map.of("status", "error", "message", "file is required"));
             }
 
+            // Get package details
+            AdPackage pkg = packageService.findById(packageName).orElseThrow(() ->
+                new RuntimeException("Package not found: " + packageName));
+
             Advertisement ad = new Advertisement();
             ad.setArea(area);
             ad.setActive(true);
             ad.setDisplays(0);
-            ad.setCustomerEmail(email != null ? email : "anonymous@example.com"); // Default email if not provided
-            ad.setMaxDisplays(maxDisplays);
-            ad.setMaxDays(maxDays);
+            ad.setCustomerEmail(email != null ? email : "anonymous@example.com");
+            ad.setMaxDisplays(pkg.getMaxDisplays());
+            ad.setMaxDays(pkg.getMaxDays());
             Advertisement saved = adService.save(ad);
 
             String original = Paths.get(file.getOriginalFilename()).getFileName().toString();

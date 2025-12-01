@@ -14,11 +14,13 @@ export const adsApi = createApi({
         method: "POST",
         body: formData,
       }),
-      // Invalidate cache after successful upload
       invalidatesTags: ["Ad"],
+    }),
+    getPackages: builder.query({
+      query: () => "packages",
     }),
   }),
   tagTypes: ["Ad"],
 });
 
-export const { useGetAdQuery, usePostAdMutation } = adsApi;
+export const { useGetAdQuery, usePostAdMutation, useGetPackagesQuery } = adsApi;

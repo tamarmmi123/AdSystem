@@ -19,7 +19,6 @@ const AdGrid = () => {
   const [showLoginModal, setShowLoginModal] = useState(false);
   const [showRegister, setShowRegister] = useState(false);
 
-  // Fetch ads for all areas
   const { data: ad1 } = useGetAdQuery(1);
   const { data: ad2 } = useGetAdQuery(2);
   const { data: ad3 } = useGetAdQuery(3);

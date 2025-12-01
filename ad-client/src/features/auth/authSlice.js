@@ -1,13 +1,12 @@
 import { createSlice } from "@reduxjs/toolkit";
 
-// Check for persisted user data
 const persistedUser = localStorage.getItem("user");
 let initialUser = null;
 try {
   initialUser = persistedUser ? JSON.parse(persistedUser) : null;
 } catch (error) {
   console.error("Error parsing persisted user data:", error);
-  localStorage.removeItem("user"); // Clear corrupted data
+  localStorage.removeItem("user")
 }
 
 const authSlice = createSlice({

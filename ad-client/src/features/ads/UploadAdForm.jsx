@@ -1,13 +1,13 @@
 import React, { useState } from "react";
 import "./UploadAdForm.css";
-import { usePostAdMutation } from "./apiSlice";
+import { usePostAdMutation, useGetPackagesQuery } from "./apiSlice";
 import { useSelector } from "react-redux";
 
 const UploadAdForm = (props) => {
   const [file, setFile] = useState(null);
-  const [maxDisplays, setMaxDisplays] = useState(100);
-  const [maxDays, setMaxDays] = useState(7);
+  const [selectedPackage, setSelectedPackage] = useState("Basic");
   const [postAd, { isLoading, error, isSuccess }] = usePostAdMutation();
+  const { data: packages, isLoading: packagesLoading } = useGetPackagesQuery();
   const user = useSelector((state) => state.auth?.user);
 
   const handleSubmit = async (e) => {
@@ -19,8 +19,7 @@ const UploadAdForm = (props) => {
     if (user?.email) {
       fd.append("email", user.email);
     }
-    fd.append("maxDisplays", String(maxDisplays));
-    fd.append("maxDays", String(maxDays));
+    fd.append("packageName", selectedPackage);
 
     try {
       console.log("Starting ad upload...");
@@ -46,28 +45,23 @@ const UploadAdForm = (props) => {
       </div>
 
       <div>
-        <label>Maximum Displays:</label>
-        <input
-          type="number"
-          min="1"
-          value={maxDisplays}
-          onChange={(e) => setMaxDisplays(parseInt(e.target.value) || 1)}
+        <label>Package:</label>
+        <select
+          value={selectedPackage}
+          onChange={(e) => setSelectedPackage(e.target.value)}
+          className="package-select"
           required
-        />
+          disabled={packagesLoading}
+        >
+          {packages?.map((pkg) => (
+            <option key={pkg.name} value={pkg.name}>
+              {pkg.name} - {pkg.maxDisplays} displays, {pkg.maxDays} days
+            </option>
+          ))}
+        </select>
       </div>
 
-      <div>
-        <label>Maximum Days:</label>
-        <input
-          type="number"
-          min="1"
-          value={maxDays}
-          onChange={(e) => setMaxDays(parseInt(e.target.value) || 1)}
-          required
-        />
-      </div>
-
-      <button type="submit" className="button" disabled={isLoading}>
+      <button type="submit" className="button" disabled={isLoading || packagesLoading}>
         {isLoading ? "Uploading..." : "Upload Ad"}
       </button>
       {error && <p className="error">Error uploading ad.</p>}
